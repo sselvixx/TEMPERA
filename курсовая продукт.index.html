@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEMPERA — стиль по погоде</title>
+<style>
+:root {
+--bg: #f5f5f0;
+--card: #ffffff;
+--ink: #24332d;
+--muted: #778078;
+--green: #b8d7c5;
+--dark: #243c32;
+--line: #e5e9e2;
+}
+* { box-sizing: border-box; }
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: Arial, Helvetica, sans-serif;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+header {
+background: var(--dark);
+color: white;
+padding: 20px max(5%, calc((100% - 1200px)/2));
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 18px;
+flex-wrap: wrap;
+}
+.logo { font-size: 25px; font-weight: 800; letter-spacing: 2px; }
+.logo span { color: var(--green); }
+nav { display: flex; gap: 18px; flex-wrap: wrap; }
+nav a { color: white; text-decoration: none; font-size: 14px; }
+nav a:hover { color: var(--green); }
+main { max-width: 1200px; margin: auto; padding: 24px 18px 60px; }
+.hero {
+border-radius: 24px;
+padding: clamp(28px, 6vw, 70px);
+background: linear-gradient(120deg,#dce8de,#f2eee5);
+display: grid;
+grid-template-columns: 1.3fr 0.7fr;
+gap: 30px;
+align-items: center;
+overflow: hidden;
+}
+.eyebrow {
+text-transform: uppercase;
+letter-spacing: 2px;
+font-size: 11px;
+font-weight: bold;
+color: #597565;
+}
+h1 { font-size: clamp(34px,5vw,62px); line-height: 1.05; margin: 18px 0; }
+h2 { font-size: 26px; margin: 0 0 12px; }
+h3 { margin: 0 0 8px; }
+p { line-height: 1.6; }
+.hero p { max-width: 520px; color: #526057; }
+.hero-art {
+background: #31483d;
+border-radius: 24px;
+min-height: 260px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: clamp(80px,12vw,140px);
+position: relative;
+}
+.hero-art small {
+position: absolute;
+bottom: 18px;
+left: 18px;
+font-size: 13px;
+color: white;
+letter-spacing: 1px;
+}
+.btn {
+background: var(--dark);
+color: white;
+border: 0;
+padding: 13px 20px;
+border-radius: 30px;
+font-weight: bold;
+}
+.btn:hover { opacity: .86; }
+.btn.light { background: white; color: var(--dark); }
+.btn.soft { background: #e5efe8; color: var(--dark); }
+.btn.small { padding: 9px 13px; font-size: 13px; }
+.section { margin-top: 46px; scroll-margin-top: 20px; }
+.section-head {
+display: flex;
+justify-content: space-between;
+align-items: end;
+gap: 16px;
+flex-wrap: wrap;
+margin-bottom: 18px;
+}
+.muted { color: var(--muted); font-size: 14px; }
+.panel {
+background: var(--card);
+border: 1px solid var(--line);
+border-radius: 20px;
+padding: 23px;
+}
+.temperature-layout {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 20px;
+}
+.temp-display {
+border-radius: 16px;
+padding: 22px;
+background: #edf4ee;
+}
+.big-temp { font-size: 56px; font-weight: 800; }
+.range { width: 100%; accent-color: var(--dark); margin: 18px 0; }
+.recommendation-list { padding-left: 20px; line-height: 2; }
+.outfit-grid {
+display: grid;
+grid-template-columns: repeat(3,minmax(0,1fr));
+gap: 12px;
+}
+.piece {
+background: #fff;
+border: 1px solid var(--line);
+border-radius: 14px;
+padding: 14px;
+}
+.piece-icon { font-size: 30px; margin-bottom: 10px; }
+.piece strong { display: block; margin-bottom: 6px; }
+.piece small { color: var(--muted); line-height: 1.5; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label { font-size: 13px; font-weight: bold; }
+.field input, .field select, .field textarea {
+width: 100%;
+padding: 12px;
+border: 1px solid #dce2db;
+background: white;
+border-radius: 10px;
+color: var(--ink);
+}
+.field textarea { resize: vertical; min-height: 80px; }
+.form-grid {
+display: grid;
+grid-template-columns: repeat(2,minmax(0,1fr));
+gap: 16px;
+}
+.form-grid .full { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.catalog-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.catalog-tools input, .catalog-tools select {
+border: 1px solid var(--line);
+padding: 12px;
+border-radius: 12px;
+background: white;
+min-width: 160px;
+}
+.catalog {
+display: grid;
+grid-template-columns: repeat(3,minmax(0,1fr));
+gap: 16px;
+}
+.product {
+background: white;
+border: 1px solid var(--line);
+border-radius: 18px;
+overflow: hidden;
+}
+.product-visual {
+min-height: 150px;
+background: #e9eee7;
+display: flex;
+justify-content: center;
+align-items: center;
+font-size: 64px;
+}
+.product-body { padding: 17px; }
+.tag {
+display: inline-block;
+background: #e5efe8;
+border-radius: 20px;
+padding: 6px 10px;
+font-size: 11px;
+margin-bottom: 10px;
+}
+.price-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; }
+.price { font-weight: bold; }
+.log-list { display: grid; gap: 12px; }
+.log-item {
+border: 1px solid var(--line);
+border-radius: 14px;
+padding: 16px;
+display: flex;
+justify-content: space-between;
+align-items: start;
+gap: 14px;
+}
+.log-item p { margin: 7px 0 0; font-size: 14px; }
+.log-item button { flex-shrink: 0; }
+.empty { padding: 25px; text-align: center; color: var(--muted); background: #f8f9f6; border-radius: 14px; }
+.stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 18px; }
+.stat { background: #edf4ee; border-radius: 14px; padding: 16px; }
+.stat strong { display:block; font-size: 25px; margin-bottom: 5px; }
+.stat small { color: var(--muted); }
+footer { background: var(--dark); color: white; padding: 35px 18px; text-align: center; }
+footer p { color: #cbd8cf; font-size: 13px; }
+.note { background: #fff8e8; padding: 14px; border-radius: 12px; font-size: 13px; line-height: 1.6; }
+.hidden { display: none !important; }
+@media(max-width:760px) {
+.hero { grid-template-columns: 1fr; }
+.hero-art { min-height: 180px; }
+.temperature-layout { grid-template-columns: 1fr; }
+.catalog { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.outfit-grid { grid-template-columns: 1fr; }
+nav { gap: 12px; }
+}
+@media(max-width:420px) {
+.catalog { grid-template-columns: 1fr; }
+.form-grid { grid-template-columns: 1fr; }
+.form-grid .full { grid-column: auto; }
+.stats { grid-template-columns: 1fr; }
+.panel { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<a href="#home" class="logo" style="color:white;text-decoration:none">TEMPERA<span>.</span></a>
+<nav>
+<a href="#guide">Подбор одежды</a>
+<a href="#diary">Мой дневник</a>
+<a href="#catalog">Каталог</a>
+</nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+<div>
+<div class="eyebrow">Твой стиль. Твоя погода.</div>
+<h1>Одевайся по ощущениям.</h1>
+<p>Запоминай, в чём тебе было комфортно при разной температуре, находи свои идеальные образы и открывай вещи для любой погоды.</p>
+<button class="btn" onclick="document.querySelector('#diary').scrollIntoView({behavior:'smooth'})">Записать свой образ ↗</button>
+</div>
+<div class="hero-art" aria-label="Иллюстрация одежды">
+🧥
+<small>YOUR PERSONAL WEATHER WARDROBE</small>
+</div>
+</section>
+
+<section class="section" id="guide">
+<div class="section-head">
+<div>
+<div class="eyebrow">01 / Погода</div>
+<h2>Что надеть сегодня?</h2>
+<div class="muted">Выбери температуру и получи подсказку.</div>
+</div>
+</div>
+<div class="panel temperature-layout">
+<div class="temp-display">
+<div class="muted">Температура на улице</div>
+<div class="big-temp"><span id="tempValue">14</span>°C</div>
+<input class="range" id="tempRange" type="range" min="-20" max="35" value="14" aria-label="Температура">
+<div style="display:flex;justify-content:space-between" class="muted">
+<span>−20°C</span><span>+35°C</span>
+</div>
+<div style="margin-top:18px">
+<label for="weather">Условия на улице</label>
+<select id="weather" style="width:100%;padding:12px;border:1px solid #dce2db;border-radius:10px;margin-top:8px">
+<option value="normal">Без осадков</option>
+<option value="wind">Ветрено</option>
+<option value="rain">Дождь</option>
+<option value="sun">Солнечно</option>
+</select>
+</div>
+</div>
+<div>
+<h3 id="adviceTitle">При +14°C</h3>
+<p id="adviceText">Уже прохладно, особенно утром и вечером. Лучше одеваться слоями.</p>
+<ul class="recommendation-list" id="adviceList"></ul>
+<div class="note" id="comfortNote">Ощущения зависят от ветра, солнца, влажности и того, насколько активно ты двигаешься.</div>
+</div>
+</div>
+<div style="margin-top:14px" class="panel">
+<div class="section-head">
+<div>
+<h3>В чём разница между +14°C и +18°C?</h3>
+<div class="muted">Четыре градуса могут заметно изменить ощущения.</div>
+</div>
+</div>
+<div class="temperature-layout">
+<div class="piece">
+<div class="piece-icon">🌥️</div>
+<strong>+14°C — прохладно</strong>
+<p class="muted">Лёгкая куртка, лонгслив или свитер, длинные брюки. Ветер усиливает ощущение холода.</p>
+</div>
+<div class="piece">
+<div class="piece-icon">🌤️</div>
+<strong>+18°C — мягко и тепло</strong>
+<p class="muted">Футболка с лёгким верхним слоем или тонкая рубашка. Куртку можно взять на вечер.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="diary">
+<div class="section-head">
+<div>
+<div class="eyebrow">02 / Личный гардероб</div>
+<h2>Дневник твоих образов</h2>
+<div class="muted">Отмечай, что носил(а) и насколько тебе было комфортно.</div>
+</div>
+</div>
+<div class="panel">
+<form id="outfitForm">
+<div class="form-grid">
+<div class="field">
+<label for="entryDate">Дата</label>
+<input id="entryDate" type="date" required>
+</div>
+<div class="field">
+<label for="entryTemp">Температура, °C</label>
+<input id="entryTemp" type="number" min="-50" max="60" value="14" required>
+</div>
+<div class="field">
+<label for="top">Верх</label>
+<select id="top" required>
+<option>Футболка</option>
+<option>Лонгслив</option>
+<option>Рубашка</option>
+<option>Свитер</option>
+<option>Худи</option>
+<option>Термобельё</option>
+</select>
+</div>
+<div class="field">
+<label for="outer">Верхняя одежда</label>
+<select id="outer">
+<option>Без верхней одежды</option>
+<option>Ветровка</option>
+<option>Джинсовая куртка</option>
+<option>Тренч</option>
+<option>Пуховик</option>
+<option>Пальто</option>
+<option>Дождевик</option>
+</select>
+</div>
+<div class="field">
+<label for="bottom">Низ</label>
+<select id="bottom">
+<option>Джинсы</option>
+<option>Брюки</option>
+<option>Юбка</option>
+<option>Шорты</option>
+<option>Спортивные штаны</option>
+</select>
+</div>
+<div class="field">
+<label for="shoes">Обувь</label>
+<select id="shoes">
+<option>Кроссовки</option>
+<option>Ботинки</option>
+<option>Туфли</option>
+<option>Сандалии</option>
+<option>Сапоги</option>
+</select>
+</div>
+<div class="field">
+<label for="comfort">Как тебе было?</label>
+<select id="comfort">
+<option value="5">😍 Идеально</option>
+<option value="4">🙂 Комфортно</option>
+<option value="3">😐 Нормально</option>
+<option value="2">🥶 Было холодно</option>
+<option value="1">🥵 Было жарко</option>
+</select>
+</div>
+<div class="field">
+<label for="weatherEntry">Погода</label>
+<select id="weatherEntry">
+<option>Без осадков</option>
+<option>Ветрено</option>
+<option>Дождь</option>
+<option>Солнечно</option>
+</select>
+</div>
+<div class="field full">
+<label for="notes">Заметки (необязательно)</label>
+<textarea id="notes" placeholder="Например: утром замёрз(ла), днём было тепло, вечером пригодилась куртка..."></textarea>
+</div>
+</div>
+<div class="form-actions">
+<button class="btn" type="submit">Сохранить образ +</button>
+<button class="btn soft" type="button" id="fillTemp">Взять температуру из подсказки</button>
+</div>
+</form>
+</div>
+
+<div class="stats">
+<div class="stat"><strong id="statCount">0</strong><small>сохранённых образов</small></div>
+<div class="stat"><strong id="statTemp">—</strong><small>средняя температура записей</small></div>
+<div class="stat"><strong id="statComfort">—</strong><small>средний комфорт из 5</small></div>
+</div>
+
+<div style="margin-top:24px">
+<div class="section-head">
+<h3>Твои записи</h3>
+<button class="btn soft small" id="exportBtn" type="button">Экспортировать данные</button>
+</div>
+<div class="log-list" id="logList"></div>
+</div>
+
+<div class="panel" style="margin-top:20px">
+<div class="eyebrow">ТВОЙ ОПЫТ</div>
+<h3 style="margin-top:10px">Что подсказывает твой дневник?</h3>
+<p id="personalAdvice" class="muted">Сохрани первый образ, чтобы начать собирать персональные рекомендации.</p>
+</div>
+</section>
+
+<section class="section" id="catalog">
+<div class="section-head">
+<div>
+<div class="eyebrow">03 / TEMPERA SELECT</div>
+<h2>Каталог для любой погоды</h2>
+<div class="muted">Подборка вещей с подсказками по температуре.</div>
+</div>
+</div>
+<div class="catalog-tools">
+<input type="search" id="searchProduct" placeholder="Найти вещь..." aria-label="Поиск вещей">
+<select id="categoryFilter" aria-label="Категория">
+<option value="all">Все категории</option>
+<option value="Верхняя одежда">Верхняя одежда</option>
+<option value="Верх">Верх</option>
+<option value="Обувь">Обувь</option>
+<option value="Аксессуары">Аксессуары</option>
+</select>
+<select id="catalogTemp" aria-label="Температура для каталога">
+<option value="all">Любая температура</option>
+<option value="cold">−20…+5°C</option>
+<option value="cool">+6…+14°C</option>
+<option value="mild">+15…+20°C</option>
+<option value="warm">+21…+35°C</option>
+</select>
+</div>
+<div class="catalog" id="catalogGrid"></div>
+<p class="muted" style="margin-top:16px">Это демонстрационный каталог вымышленного бренда TEMPERA. Товары, цены и наличие представлены для примера; реальной покупки пока нет.</p>
+</section>
+</main>
+
+<footer>
+<div class="logo">TEMPERA<span>.</span></div>
+<p>Твой гардероб. Твои ощущения. Твоя погода.</p>
+<p>Персональный дневник стиля · Демоверсия</p>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const products = [
+{id:1,name:"Тренч Everyday",category:"Верхняя одежда",icon:"🧥",min:10,max:20,price:8990,desc:"Лёгкий слой для переменчивой погоды."},
+{id:2,name:"Ветровка Air",category:"Верхняя одежда",icon:"🥼",min:8,max:18,price:6490,desc:"Защищает от ветра и лёгкой прохлады."},
+{id:3,name:"Пуховик North",category:"Верхняя одежда",icon:"🧥",min:-20,max:5,price:14990,desc:"Для холодных дней и зимних прогулок."},
+{id:4,name:"Джинсовая куртка",category:"Верхняя одежда",icon:"🧥",min:12,max:20,price:5990,desc:"Удобный слой на весну и осень."},
+{id:5,name:"Худи Soft",category:"Верх",icon:"👕",min:8,max:18,price:4990,desc:"Мягкий слой для прохладной погоды."},
+{id:6,name:"Свитер Cloud",category:"Верх",icon:"🧶",min:5,max:15,price:5590,desc:"Уютный вариант на прохладный день."},
+{id:7,name:"Футболка Basic",category:"Верх",icon:"👕",min:18,max:35,price:1990,desc:"Базовый вариант для тёплой погоды."},
+{id:8,name:"Лонгслив Daily",category:"Верх",icon:"👚",min:12,max:22,price:2790,desc:"Когда в футболке прохладно, а в свитере жарко."},
+{id:9,name:"Кроссовки Move",category:"Обувь",icon:"👟",min:8,max:25,price:6990,desc:"На каждый день в сухую погоду."},
+{id:10,name:"Ботинки Urban",category:"Обувь",icon:"🥾",min:-5,max:15,price:8990,desc:"Для прохлады и переменчивой погоды."},
+{id:11,name:"Кепка Sun",category:"Аксессуары",icon:"🧢",min:18,max:35,price:1490,desc:"Дополнительная защита от солнца."},
+{id:12,name:"Шарф Cozy",category:"Аксессуары",icon:"🧣",min:-10,max:10,price:1990,desc:"Помогает сохранять тепло в холодный день."},
+{id:13,name:"Дождевик Rain",category:"Верхняя одежда",icon:"🌧️",min:5,max:20,price:3990,desc:"Для прогулок в дождливую погоду."},
+{id:14,name:"Сандалии Easy",category:"Обувь",icon:"🩴",min:22,max:35,price:2990,desc:"Для тёплых летних дней."},
+{id:15,name:"Брюки Relax",category:"Верх",icon:"👖",min:10,max:25,price:3990,desc:"Универсальный вариант на каждый день."}
+];
+
+const tips = [
+{max:-10,title:"Морозно",text:"Нужна тёплая многослойная одежда.",items:["Термобельё и тёплый свитер","Зимняя куртка или пуховик","Утеплённые ботинки, шапка и перчатки"]},
+{max:0,title:"Зимняя прохлада",text:"Выбирай тёплые слои и защищайся от ветра.",items:["Свитер или тёплый худи","Пальто или утеплённая куртка","Закрытая обувь и тёплые носки"]},
+{max:5,title:"Холодно",text:"Без утепляющего верхнего слоя может быть некомфортно.",items:["Свитер или худи","Тёплая куртка","Закрытые ботинки"]},
+{max:10,title:"Прохладно",text:"Лучше надеть несколько слоёв, которые можно снять.",items:["Лонгслив или свитер","Куртка или тренч","Длинные брюки и закрытая обувь"]},
+{max:14,title:"Свежо",text:"Особенно прохладно может быть утром, вечером и на ветру.",items:["Лонгслив или лёгкий свитер","Ветровка или лёгкая куртка","Джинсы или брюки"]},
+{max:18,title:"Комфортная прохлада",text:"Часто достаточно лёгкого верхнего слоя.",items:["Футболка или лонгслив","Лёгкая куртка на случай ветра","Джинсы, брюки или юбка"]},
+{max:22,title:"Мягкое тепло",text:"Можно одеваться легче, оставив дополнительный слой под рукой.",items:["Футболка или тонкая рубашка","Лёгкие брюки или юбка","Кроссовки или другая удобная обувь"]},
+{max:27,title:"Тепло",text:"Выбирай лёгкие и комфортные вещи.",items:["Футболка или свободная рубашка","Лёгкие брюки или шорты","Удобная обувь и защита от солнца"]},
+{max:35,title:"Жарко",text:"Предпочитай лёгкие ткани и не забывай о защите от солнца.",items:["Лёгкая футболка или топ","Шорты, юбка или лёгкие брюки","Дышащая обувь, головной убор на солнце"]},
+{max:99,title:"Очень жарко",text:"Старайся избегать перегрева и выбирай комфортные лёгкие вещи.",items:["Лёгкие, дышащие ткани","Свободная одежда","Головной убор и вода в жару"]}
+];
+
+function getTip(temp) {
+return tips.find(t => temp <= t.max) || tips[tips.length-1];
+}
+
+function updateAdvice() {
+const temp = Number($("tempRange").value);
+const weather = $("weather").value;
+$("tempValue").textContent = temp;
+$("adviceTitle").textContent = `При ${temp > 0 ? "+" : ""}${temp}°C`;
+const tip = getTip(temp);
+$("adviceText").textContent = tip.text;
+const items = [...tip.items];
+if(weather === "wind") items.push("Ветрозащитный слой: на ветру может ощущаться холоднее.");
+if(weather === "rain") items.push("Водоотталкивающая куртка или дождевик и обувь для сырой погоды.");
+if(weather === "sun") items.push("На солнце может быть теплее: ориентируйся на свои ощущения.");
+$("adviceList").innerHTML = items.map(x => `<li>${escapeHtml(x)}</li>`).join("");
+$("comfortNote").textContent = weather === "rain"
+? "Дождь и влажность влияют на комфорт. Температура — лишь один из факторов."
+: "Ветер, солнце, влажность, активность и личные ощущения могут менять подходящий выбор.";
+renderCatalog();
+}
+$("tempRange").addEventListener("input", updateAdvice);
+$("weather").addEventListener("change", updateAdvice);
+$("fillTemp").addEventListener("click", () => {
+$("entryTemp").value = $("tempRange").value;
+$("weatherEntry").value = ({
+normal:"Без осадков",wind:"Ветрено",rain:"Дождь",sun:"Солнечно"
+})[$("weather").value];
+});
+
+function escapeHtml(value) {
+return String(value).replace(/[&<>"']/g, ch => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[ch]);
+}
+function getEntries() {
+try {
+const data = JSON.parse(localStorage.getItem("tempera-entries") || "[]");
+return Array.isArray(data) ? data : [];
+} catch { return []; }
+}
+function saveEntries(entries) {
+try {
+localStorage.setItem("tempera-entries", JSON.stringify(entries));
+return true;
+} catch {
+alert("Не удалось сохранить данные. Проверь настройки браузера и доступное место.");
+return false;
+}
+}
+function formatDate(date) {
+if(!date) return "Без даты";
+const parts = date.split("-");
+return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : date;
+}
+function renderLog() {
+const entries = getEntries().sort((a,b) => b.date.localeCompare(a.date));
+$("statCount").textContent = entries.length;
+$("statTemp").textContent = entries.length
+? (entries.reduce((s,e)=>s+Number(e.temp),0)/entries.length).toFixed(1)+"°"
+: "—";
+$("statComfort").textContent = entries.length
+? (entries.reduce((s,e)=>s+Number(e.comfort),0)/entries.length).toFixed(1)+"/5"
+: "—";
+const list = $("logList");
+if(!entries.length) {
+list.innerHTML = '<div class="empty">Здесь пока пусто. Сохрани свой первый образ выше.</div>';
+} else {
+list.innerHTML = entries.map(e => `
+<article class="log-item">
+<div>
+<strong>${escapeHtml(formatDate(e.date))} · ${Number(e.temp)>0?"+":""}${Number(e.temp)}°C</strong>
+<p>${escapeHtml(e.top)} · ${escapeHtml(e.outer)} · ${escapeHtml(e.bottom)} · ${escapeHtml(e.shoes)}</p>
+<p>${escapeHtml(e.weather)} · ${"★".repeat(Number(e.comfort))}${"☆".repeat(5-Number(e.comfort))}</p>
+${e.notes ? `<p>${escapeHtml(e.notes)}</p>` : ""}
+</div>
+<button class="btn soft small" type="button" data-delete="${escapeHtml(e.id)}" aria-label="Удалить запись">Удалить</button>
+</article>`).join("");
+}
+renderPersonalAdvice(entries);
+}
+$("logList").addEventListener("click", e => {
+const btn = e.target.closest("[data-delete]");
+if(!btn) return;
+if(!confirm("Удалить эту запись?")) return;
+saveEntries(getEntries().filter(x => x.id !== btn.dataset.delete));
+renderLog();
+});
+
+function renderPersonalAdvice(entries) {
+const target = $("personalAdvice");
+if(!entries.length) {
+target.textContent = "Сохрани первый образ, чтобы начать собирать персональные рекомендации.";
+return;
+}
+const comfortable = entries.filter(e => Number(e.comfort) >= 4);
+if(!comfortable.length) {
+target.textContent = "Пока нет записей с комфортом 4–5. Продолжай отмечать образы — так будет проще понять, что тебе подходит.";
+return;
+}
+const avg = comfortable.reduce((s,e)=>s+Number(e.temp),0)/comfortable.length;
+const nearby = comfortable.filter(e=>Math.abs(Number(e.temp)-Number($("tempRange").value))<=4);
+if(nearby.length) {
+const e = nearby[0];
+target.textContent = `У тебя уже был комфортный образ при ${Number(e.temp)>0?"+":""}${e.temp}°C: ${e.top}, ${e.outer.toLowerCase()}, ${e.bottom.toLowerCase()}. Сравни его с сегодняшней погодой.`;
+} else {
+target.textContent = `В ${comfortable.length} записях ты отметил(а) комфорт. Средняя температура в этих записях — около ${Math.round(avg)}°C. Это ориентир по твоему дневнику, а не точный прогноз ощущений.`;
+}
+}
+
+$("outfitForm").addEventListener("submit", e => {
+e.preventDefault();
+const entry = {
+id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random()),
+date:$("entryDate").value,
+temp:Number($("entryTemp").value),
+top:$("top").value,
+outer:$("outer").value,
+bottom:$("bottom").value,
+shoes:$("shoes").value,
+comfort:Number($("comfort").value),
+weather:$("weatherEntry").value,
+notes:$("notes").value.trim()
+};
+if(!entry.date || !Number.isFinite(entry.temp) || entry.temp < -50 || entry.temp > 60) {
+alert("Проверь дату и температуру.");
+return;
+}
+const entries = getEntries();
+entries.push(entry);
+if(!saveEntries(entries)) return;
+$("notes").value = "";
+renderLog();
+alert("Образ сохранён! Он появится в твоём дневнике.");
+});
+
+$("exportBtn").addEventListener("click", () => {
+const data = getEntries();
+const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json;charset=utf-8"});
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "tempera-outfits.json";
+a.click();
+URL.revokeObjectURL(url);
+});
+
+function tempMatches(product, filter) {
+if(filter === "cold") return product.min <= 5;
+if(filter === "cool") return product.max >= 6 && product.min <= 14;
+if(filter === "mild") return product.max >= 15 && product.min <= 20;
+if(filter === "warm") return product.max >= 21;
+return true;
+}
+function renderCatalog() {
+const query = $("searchProduct").value.trim().toLowerCase();
+const category = $("categoryFilter").value;
+const filter = $("catalogTemp").value;
+const currentTemp = Number($("tempRange").value);
+const list = products.filter(p =>
+p.name.toLowerCase().includes(query) &&
+(category === "all" || p.category === category) &&
+tempMatches(p,filter)
+);
+$("catalogGrid").innerHTML = list.length ? list.map(p => {
+const suitable = currentTemp >= p.min && currentTemp <= p.max;
+return `<article class="product">
+<div class="product-visual">${p.icon}</div>
+<div class="product-body">
+<span class="tag">${p.min>0?"+":""}${p.min}…${p.max>0?"+":""}${p.max}°C</span>
+<div class="muted">${escapeHtml(p.category)}</div>
+<h3 style="margin-top:8px">${escapeHtml(p.name)}</h3>
+<p class="muted">${escapeHtml(p.desc)}</p>
+<div class="muted">${suitable ? "✓ Подходит по диапазону" : "Другой температурный диапазон"}</div>
+<div class="price-row">
+<span class="price">${p.price.toLocaleString("ru-RU")} ₽</span>
+<button class="btn soft small" type="button" data-product="${p.id}">Подробнее</button>
+</div>
+</div>
+</article>`;
+}).join("") : '<div class="empty" style="grid-column:1/-1">Ничего не найдено. Попробуй изменить поиск или фильтры.</div>';
+}
+$("searchProduct").addEventListener("input", renderCatalog);
+$("categoryFilter").addEventListener("change", renderCatalog);
+$("catalogTemp").addEventListener("change", renderCatalog);
+$("catalogGrid").addEventListener("click", e => {
+const btn = e.target.closest("[data-product]");
+if(!btn) return;
+const p = products.find(x => x.id === Number(btn.dataset.product));
+if(!p) return;
+alert(`${p.name}\n\nКатегория: ${p.category}\nПодходящая температура: ${p.min}…${p.max}°C\nЦена-пример: ${p.price.toLocaleString("ru-RU")} ₽\n\n${p.desc}\n\nДемонстрационный товар бренда TEMPERA. Покупка не подключена.`);
+});
+
+$("entryDate").value = new Date().toLocaleDateString("en-CA");
+$("entryTemp").value = $("tempRange").value;
+updateAdvice();
+renderLog();
+</script>
+</body>
+</html>
